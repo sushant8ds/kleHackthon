@@ -5,7 +5,7 @@ import textstat
 from docx import Document
 import io
 
-# 1. Page Configuration
+# Setup page
 st.set_page_config(
     page_title="MedRemedy | Post-Discharge Clinical Dashboard",
     page_icon="🏥",
@@ -13,7 +13,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom professional CSS
+# UI styling
 st.markdown("""
     <style>
         /* Clean white background */
@@ -149,7 +149,7 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# 2. Database Initialization
+# DB init
 @st.cache_resource
 def init_mongo():
     try:
@@ -161,7 +161,7 @@ def init_mongo():
 
 patients_coll = init_mongo()
 
-# Detect installed Ollama model
+# Check local model
 def get_model():
     try:
         r = requests.get("http://localhost:11434/api/tags", timeout=2)
@@ -175,7 +175,7 @@ def get_model():
 
 ACTIVE_MODEL = get_model()
 
-# 3. Sidebar — Navigation & Patient Selection
+# Sidebar controls
 with st.sidebar:
     st.markdown("## 🏥 MedRemedy")
     st.markdown("*Post-Discharge Clinical Assistant*")
@@ -209,9 +209,9 @@ with st.sidebar:
     st.markdown("---")
     st.caption("CDC NHANES 2021–2023 Dataset\nTeam D1 | Evaluation Build")
 
-# 4. Main Dashboard
+# Dashboard view
 if show_form:
-    # --- CUSTOM PATIENT FORM ---
+    # Custom intake form
     st.markdown("## ✍️ Custom Patient Intake Form")
     st.caption("Enter patient variables manually to generate a personalised care plan.")
     st.markdown("---")
@@ -252,7 +252,7 @@ if show_form:
     patient = st.session_state.get('custom_patient', patient)
 
 if patient:
-    # ─── HEADER ────────────────────────────────────────────────────────────────
+    # Header & metadata
     col_title, col_badges = st.columns([3, 1])
     with col_title:
         st.markdown(f"## EHR Summary Dashboard — Patient #{patient['patient_id']}")
@@ -265,7 +265,7 @@ if patient:
 
     st.markdown("---")
 
-    # ─── ROW 1: KPI METRIC CARDS ───────────────────────────────────────────────
+    # Patient vitals row
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         st.metric("Patient ID / SEQN", patient['patient_id'])
@@ -278,7 +278,7 @@ if patient:
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # ─── ROW 2: CLINICAL DATA COLUMNS ─────────────────────────────────────────
+    # Patient details split
     p_col1, p_col2 = st.columns(2)
 
     with p_col1:
@@ -308,7 +308,7 @@ if patient:
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("---")
 
-    # ─── ROW 3: GENERATE BUTTON ────────────────────────────────────────────────
+    # Care plan generation trigger
     st.markdown('<p class="section-header">⚡ Post-Discharge Care Plan Generator</p>', unsafe_allow_html=True)
     generate_btn = st.button("Generate Personalised Post-Discharge Care Plan")
 
@@ -358,7 +358,7 @@ Rules:
             except Exception as e:
                 st.error(f"Connection failed: {e}")
 
-    # ─── OUTPUT: TABBED WORKSPACE ──────────────────────────────────────────────
+    # Care plan output tabs
     if care_plan_key in st.session_state:
         care_plan_text = st.session_state[care_plan_key]
 
